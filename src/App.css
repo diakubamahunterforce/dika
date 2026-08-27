@@ -140,6 +140,33 @@ tr:hover td { background: rgba(56, 189, 248, .04); }
 .status-confirmed, .status-paid { background: rgba(52,211,153,.15); color: #34d399; }
 .status-cancelled, .status-failed { background: rgba(248,113,113,.15); color: #f87171; }
 
+/* ── Register / Auth Links ────────── */
+
+.register-card { max-width: 440px; }
+
+.auth-links { text-align: center; margin-top: 16px; }
+.link-btn {
+  background: none; border: none; color: #38bdf8; font-size: 14px;
+  cursor: pointer; text-decoration: underline;
+}
+.link-btn:hover { color: #7dd3fc; }
+
+.toggle-mode { display: flex; gap: 0; margin-bottom: 24px; border-radius: 8px; overflow: hidden; border: 1px solid #334155; }
+.toggle-btn {
+  flex: 1; padding: 10px; border: none; background: #0f172a; color: #94a3b8;
+  font-size: 14px; cursor: pointer; transition: background .2s, color .2s;
+}
+.toggle-btn.active { background: #38bdf8; color: #0f172a; font-weight: 600; }
+
+.success { background: #064e3b; color: #6ee7b7; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+
+select {
+  width: 100%; padding: 10px 14px; border-radius: 8px;
+  border: 1px solid #334155; background: #0f172a; color: #e2e8f0;
+  font-size: 15px; outline: none;
+}
+select:focus { border-color: #38bdf8; }
+
 /* ── Responsive ──────────────────── */
 
 @media (max-width: 640px) {

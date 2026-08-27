@@ -11,7 +11,7 @@ function api(path, token) {
 
 // ─── Login ──────────────────────────────────
 
-function Login({ onLogin }) {
+function Login({ onLogin, onGoRegister }) {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
@@ -56,6 +56,111 @@ function Login({ onLogin }) {
           {error && <div className="error">{error}</div>}
           <button type="submit" disabled={loading}>{loading ? "A entrar..." : "Entrar"}</button>
         </form>
+        <div className="auth-links">
+          <button type="button" className="link-btn" onClick={onGoRegister}>Criar conta</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── Register ───────────────────────────────
+
+function Register({ onGoLogin }) {
+  const [mode, setMode] = useState("passenger")
+  const [form, setForm] = useState({ name: "", email: "", password: "", phone: "", nif: "", address: "", responsible_name: "", responsible_id_document: "", company_type: "bus_operator" })
+  const [error, setError] = useState("")
+  const [success, setSuccess] = useState("")
+  const [loading, setLoading] = useState(false)
+
+  function set(key, val) { setForm((f) => ({ ...f, [key]: val })) }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setError("")
+    setSuccess("")
+    setLoading(true)
+    try {
+      const url = mode === "passenger" ? `${API}/auth/register` : `${API}/companies/register`
+      const body = mode === "passenger"
+        ? { name: form.name, email: form.email, password: form.password }
+        : { name: form.name, email: form.email, password: form.password, phone: form.phone, nif: form.nif, address: form.address, responsible_name: form.responsible_name, responsible_id_document: form.responsible_id_document, company_type: form.company_type }
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.detail || "Erro ao registar")
+      setSuccess(mode === "passenger" ? "Conta criada! Podes fazer login." : "Empresa registada! Aguarda aprovação do administrador.")
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="login-container">
+      <div className="login-card register-card">
+        <h1>C-Trip</h1>
+        <p className="subtitle">Criar conta</p>
+
+        <div className="toggle-mode">
+          <button className={`toggle-btn ${mode === "passenger" ? "active" : ""}`} onClick={() => setMode("passenger")}>Passageiro</button>
+          <button className={`toggle-btn ${mode === "company" ? "active" : ""}`} onClick={() => setMode("company")}>Empresa</button>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+          <div className="field">
+            <label>{mode === "company" ? "Nome da empresa" : "Nome completo"}</label>
+            <input value={form.name} onChange={(e) => set("name", e.target.value)} required />
+          </div>
+          <div className="field">
+            <label>Email</label>
+            <input type="email" value={form.email} onChange={(e) => set("email", e.target.value)} required />
+          </div>
+          <div className="field">
+            <label>Password</label>
+            <input type="password" value={form.password} onChange={(e) => set("password", e.target.value)} required />
+          </div>
+
+          {mode === "company" && (
+            <>
+              <div className="field">
+                <label>Telefone</label>
+                <input value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+244 9XX XXX XXX" required />
+              </div>
+              <div className="field">
+                <label>NIF</label>
+                <input value={form.nif} onChange={(e) => set("nif", e.target.value)} required />
+              </div>
+              <div className="field">
+                <label>Endereço</label>
+                <input value={form.address} onChange={(e) => set("address", e.target.value)} required />
+              </div>
+              <div className="field">
+                <label>Nome do responsável</label>
+                <input value={form.responsible_name} onChange={(e) => set("responsible_name", e.target.value)} required />
+              </div>
+              <div className="field">
+                <label>Documento de identidade</label>
+                <input value={form.responsible_id_document} onChange={(e) => set("responsible_id_document", e.target.value)} placeholder="BI / Passaporte" required />
+              </div>
+              <div className="field">
+                <label>Tipo de empresa</label>
+                <select value={form.company_type} onChange={(e) => set("company_type", e.target.value)}>
+                  <option value="bus_operator">Operador de autocarros</option>
+                  <option value="travel_agency">Agência de viagens</option>
+                </select>
+              </div>
+            </>
+          )}
+
+          {error && <div className="error">{error}</div>}
+          {success && <div className="success">{success}</div>}
+          <button type="submit" disabled={loading}>{loading ? "A registar..." : "Criar conta"}</button>
+        </form>
+
+        <div className="auth-links">
+          <button type="button" className="link-btn" onClick={onGoLogin}>Já tenho conta</button>
+        </div>
       </div>
     </div>
   )
@@ -314,13 +419,16 @@ export default function App() {
     const saved = localStorage.getItem("user")
     return saved ? JSON.parse(saved) : null
   })
+  const [page, setPage] = useState("login")
 
   function handleLogout() {
     localStorage.removeItem("token")
     localStorage.removeItem("user")
     setUser(null)
+    setPage("login")
   }
 
-  if (!user) return <Login onLogin={(data) => setUser(data.user)} />
-  return <Dashboard user={user} onLogout={handleLogout} />
+  if (user) return <Dashboard user={user} onLogout={handleLogout} />
+  if (page === "register") return <Register onGoLogin={() => setPage("login")} />
+  return <Login onLogin={(data) => setUser(data.user)} onGoRegister={() => setPage("register")} />
 }
